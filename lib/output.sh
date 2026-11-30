@@ -1,9 +1,38 @@
 #!/usr/bin/env bash
 # Output for every report. Reports print tab-separated rows (header first)
-# and pipe them here, so formatting lives in one place.
+# and pipe them here, so terminal and CSV formatting live in one place.
+
+# Set to true by the --csv flag in ff.
+CSV_EXPORT=false
 
 # Usage: rows | print_table "Title"
+# Prints an aligned table, or with --csv saves the rows to exports/ instead.
 print_table() {
-  printf '\n%s\n' "$1"
-  column -t -s $'\t'
+  local title="$1"
+  if [[ "$CSV_EXPORT" == true ]]; then
+    save_csv "$title"
+  else
+    printf '\n%s\n' "$title"
+    column -t -s $'\t'
+  fi
+}
+
+# Saves tab-separated rows from stdin as exports/<title>.csv.
+save_csv() {
+  # Turn the title into a safe file name: "Week 11: Team" -> "week-11-team".
+  local slug
+  slug=$(tr '[:upper:]' '[:lower:]' <<<"$1" | tr -cs 'a-z0-9' '-' | sed 's/^-*//; s/-*$//')
+  local file="$SCRIPT_DIR/exports/$slug.csv"
+  mkdir -p "$SCRIPT_DIR/exports"
+
+  # Quote every field and double any quotes inside it, so names with commas
+  # or quotes (e.g. D/ST team names) open correctly in Sheets and Excel.
+  awk -F'\t' '{
+    for (i = 1; i <= NF; i++) {
+      gsub(/"/, "\"\"", $i)
+      printf "%s\"%s\"", (i > 1 ? "," : ""), $i
+    }
+    printf "\n"
+  }' > "$file"
+  echo "Saved exports/$slug.csv"
 }
