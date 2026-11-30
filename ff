@@ -1,12 +1,20 @@
 #!/usr/bin/env bash
 # ff: ESPN Fantasy Football CLI
-# Requires Bash 5 for associative arrays (macOS ships Bash 3.2; install with brew).
 set -euo pipefail
+
+# The lookup tables use associative arrays, which need Bash 4+. macOS's
+# built-in /bin/bash is 3.2, so fail early with a fix instead of a cryptic error.
+if (( BASH_VERSINFO[0] < 4 )); then
+  echo "ff: requires Bash 4 or newer (you have $BASH_VERSION). Run: brew install bash" >&2
+  exit 1
+fi
 
 # Resolve paths relative to this script so ff works from any directory.
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # shellcheck source=lib/espn.sh
 source "$SCRIPT_DIR/lib/espn.sh"
+# shellcheck source=lib/lookups.sh
+source "$SCRIPT_DIR/lib/lookups.sh"
 
 usage() {
   cat <<USAGE
