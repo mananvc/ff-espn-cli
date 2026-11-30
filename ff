@@ -1,0 +1,25 @@
+#!/usr/bin/env bash
+# ff: ESPN Fantasy Football CLI
+# Requires Bash 5 for associative arrays (macOS ships Bash 3.2; install with brew).
+set -euo pipefail
+
+usage() {
+  cat <<USAGE
+Usage: ff <command> [options]
+
+Commands:
+  roster        Show your roster
+  week N        Show your week N matchup
+  bench         Points left on the bench each week
+  waivers       Free agents scoring above projections
+
+Options:
+  --csv         Export results to exports/
+  -h, --help    Show this help message
+USAGE
+}
+
+case "${1:-}" in
+  -h|--help|"") usage ;;
+  *) echo "ff: unknown command '$1' (run 'ff --help')" >&2; exit 1 ;;
+esac
