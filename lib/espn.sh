@@ -21,14 +21,11 @@ load_config() {
   fi
 }
 
-# Usage: espn_fetch VIEW [VIEW...]
-# Prints the league JSON for the requested views (e.g. mRoster, mMatchup).
+# Usage: espn_fetch QUERY
+# QUERY is the URL query string, e.g. "view=mRoster&view=mTeam".
+# Prints the league JSON.
 espn_fetch() {
-  local url="$ESPN_BASE/seasons/$SEASON/segments/0/leagues/$LEAGUE_ID?"
-  local view
-  for view in "$@"; do
-    url+="view=$view&"
-  done
+  local url="$ESPN_BASE/seasons/$SEASON/segments/0/leagues/$LEAGUE_ID?$1"
 
   # Public leagues ignore the cookies, so sending empty ones is harmless and
   # keeps one code path for public and private leagues.

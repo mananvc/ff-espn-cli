@@ -2,19 +2,22 @@
 # ff: ESPN Fantasy Football CLI
 set -euo pipefail
 
-# The lookup tables use associative arrays, which need Bash 4+. macOS's
+# The lookup tables use associative arrays and namerefs (Bash 4.3+). macOS's
 # built-in /bin/bash is 3.2, so fail early with a fix instead of a cryptic error.
-if (( BASH_VERSINFO[0] < 4 )); then
-  echo "ff: requires Bash 4 or newer (you have $BASH_VERSION). Run: brew install bash" >&2
+if (( BASH_VERSINFO[0] < 5 )); then
+  echo "ff: requires Bash 5 (you have $BASH_VERSION). Run: brew install bash" >&2
   exit 1
 fi
 
 # Resolve paths relative to this script so ff works from any directory.
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-# shellcheck source=lib/espn.sh
-source "$SCRIPT_DIR/lib/espn.sh"
-# shellcheck source=lib/lookups.sh
-source "$SCRIPT_DIR/lib/lookups.sh"
+
+# Each command lives in lib/<name>.sh as a function named cmd_<name>, so
+# adding a command means adding a file, not editing this script.
+for lib_file in "$SCRIPT_DIR"/lib/*.sh; do
+  # shellcheck source=/dev/null
+  source "$lib_file"
+done
 
 usage() {
   cat <<USAGE
@@ -33,17 +36,19 @@ Options:
 USAGE
 }
 
-case "${1:-}" in
+command_name="${1:-}"
+shift || true
+
+case "$command_name" in
   -h|--help|"")
     usage
     ;;
-  check)
-    load_config "$SCRIPT_DIR/.env"
-    league_json=$(espn_fetch mSettings mTeam)
-    jq -r '"Connected to \(.settings.name): \(.teams | length) teams, \(.seasonId) season"' <<<"$league_json"
-    ;;
   *)
-    echo "ff: unknown command '$1' (run 'ff --help')" >&2
-    exit 1
+    if ! declare -F "cmd_$command_name" >/dev/null; then
+      echo "ff: unknown command '$command_name' (run 'ff --help')" >&2
+      exit 1
+    fi
+    load_config "$SCRIPT_DIR/.env"
+    "cmd_$command_name" "$@"
     ;;
 esac

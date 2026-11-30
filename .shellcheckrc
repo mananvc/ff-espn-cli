@@ -1,0 +1,3 @@
+# jq programs are written in single quotes on purpose: their $variables are
+# jq variables, not Bash ones, so Bash must not expand them.
+disable=SC2016
