@@ -1,80 +1,152 @@
 # ff: ESPN Fantasy Football CLI
 
-A Bash command-line tool that pulls your league data from ESPN Fantasy Football and turns it into reports that help you make better lineup and waiver decisions.
+A Bash command-line tool that pulls your ESPN fantasy football league data and turns it into reports for better lineup and waiver decisions.
 
-## Project Goal
+## The Problem
 
-ESPN Fantasy Football displays basic league stats but gives users no way to export that data and draw their own conclusions. Without it, managers can't easily tell which bench players should be starting or which waiver-wire players consistently outperform their projections. ESPN's internal API does provide this data, but it is undocumented, requires login cookies for private leagues, and returns complex JSON.
+ESPN Fantasy Football displays basic league stats but gives users no way to export that data and draw their own conclusions. Without it, managers can't easily tell how many points they left on their bench or which waiver-wire players consistently outperform their projections. ESPN's internal API does provide this data, but it is undocumented, requires login cookies for private leagues, and returns deeply nested JSON full of numeric codes instead of names.
 
-`ff` retrieves league data from ESPN's fantasy API and generates automated reports, such as points left on the bench and free agents outperforming their projections. It also exports roster and scoring data to CSV so users can run their own analysis.
+`ff` fetches league data from ESPN's API, translates it into readable tables, and calculates reports ESPN doesn't offer, with an option to export everything to CSV.
 
-## MVP Scope (v1.0)
+## How It Works
 
-- **ESPN fetch wrapper:** one `curl` function that pulls league data using the league ID and `espn_s2`/`SWID` cookies stored in a git-ignored `.env` file
-- **`ff roster`:** your players with readable positions, teams, and starter/bench status, translated from ESPN's numeric ID codes
-- **`ff week N`:** your weekly matchup with points scored per player
-- **`ff bench`:** points left on the bench each week
-- **`ff waivers`:** free agents scoring above their projections
-- **`--csv`:** export roster and scoring data to the `exports/` folder
+![System Diagram](System_Diagram.png)
 
-## Planned Usage
+1. `ff` reads the command and pulls out the `--csv` flag.
+2. It loads your league ID, season, and ESPN cookies from `.env`.
+3. The command's function (`cmd_roster`, `cmd_bench`, ...) requests the data it needs through `espn_fetch`, the only function that talks to ESPN. A 401 or 404 becomes a readable error message.
+4. Your team is found by matching your `SWID` cookie against each team's owners.
+5. jq extracts and calculates the report, translating ESPN's numeric position, lineup slot, and NFL team codes with the lookup tables in `lib/lookups.sh`.
+6. The rows are printed as an aligned table, or saved to `exports/` with `--csv`.
 
-```
-ff roster              # show your roster
-ff week 8              # show your week 8 matchup
-ff bench               # points left on the bench each week
-ff waivers             # free agents beating their projections
-ff roster --csv        # export your roster to exports/
-ff --help              # show all commands
-```
+Each command lives in its own file in `lib/` as a function named `cmd_<name>`, so `ff` loads every file in `lib/` and adding a command means adding a file.
 
-## Future Plans (v2.0+)
-
-- Response caching to cut down on repeated API calls
-- `ff standings`: win-loss record and points for/against
-- `ff trends`: ASCII charts of player points across the season
-- Custom scoring "what-if" rules (e.g. standings under PPR)
-- Automated tests with bats-core using saved JSON fixtures
+| File | Purpose |
+|---|---|
+| `ff` | Entry point: flag parsing, help text, and command dispatch |
+| `lib/espn.sh` | Loads `.env` and makes every request to ESPN |
+| `lib/lookups.sh` | Tables translating ESPN's numeric IDs into names |
+| `lib/league.sh` | Shared helpers: finding your team, jq formatting functions |
+| `lib/output.sh` | Terminal table and CSV output |
+| `lib/check.sh`, `roster.sh`, `week.sh`, `bench.sh`, `waivers.sh`, `standings.sh` | One file per command |
 
 ## Tech Stack
 
-- **Language:** Bash 5 (installed via Homebrew, since macOS ships with Bash 3.2, which lacks the associative arrays used for ESPN ID lookup tables)
-- **Commands and utilities:** `curl` (HTTP requests), `jq` (JSON parsing), `awk` (report calculations), `sort`, `column`, and `printf` (formatting), `getopts` (argument parsing)
-- **Development tools:** ShellCheck, Git and GitHub, Homebrew
-- **Data storage:** league ID, season, and cookies in a git-ignored `.env` file; reports exported as CSV to `exports/`. No database: data is fetched fresh from ESPN on each run.
-- **Data source:** ESPN Fantasy Football's undocumented read API (`lm-api-reads.fantasy.espn.com`), accessed with `curl` GET requests using `view` parameters such as `mRoster` and `mMatchup`. Private leagues are authenticated with the `espn_s2` and `SWID` cookies from a logged-in browser session.
-
-## Repository Structure
-
-```
-ff-espn-cli/
-├── ff                     # main script (entry point)
-├── lib/                   # helper scripts (ESPN fetch, ID lookups, reports)
-├── tests/fixtures/        # saved ESPN JSON responses for offline testing
-├── exports/               # CSV output (contents git-ignored)
-├── .env.example           # template for your league ID and cookies
-├── Eisenhower_Matrix.pdf  # feature prioritization
-└── System_Diagram.pdf     # program flowchart
-```
+- **Language:** Bash 5 (macOS ships Bash 3.2, which lacks the associative arrays and namerefs used for the lookup tables)
+- **Commands and utilities:** `curl` (HTTP requests), `jq` (JSON parsing and report calculations), `awk` (totals and CSV quoting), `column` (table alignment), `tr` and `sed` (export file names)
+- **Development tools:** ShellCheck (configured in `.shellcheckrc`), Git and GitHub, Homebrew
+- **Data storage:** league ID, season, and cookies in a git-ignored `.env` file; reports exported as CSV to `exports/`; saved ESPN responses in `tests/fixtures/` for offline testing. No database: data is fetched fresh from ESPN on each run.
+- **Data source:** ESPN Fantasy Football's undocumented read API (`lm-api-reads.fantasy.espn.com`), using `view` parameters such as `mRoster`, `mBoxscore`, and `kona_player_info`. Private leagues are authenticated with the `espn_s2` and `SWID` cookies from a logged-in browser session.
 
 ## Setup
 
-1. Install dependencies: `brew install bash jq shellcheck`
-2. Copy the config template: `cp .env.example .env`
-3. Fill in `.env` with your league ID, season, and (for private leagues) your `espn_s2` and `SWID` cookies from Chrome DevTools → Application → Cookies → espn.com
-4. Run `./ff --help`
+These steps are for macOS with [Homebrew](https://brew.sh) installed.
 
-Never commit your `.env` file. It contains your ESPN login cookies.
+1. Install the dependencies:
+   ```
+   brew install bash jq
+   ```
+2. Clone the repo:
+   ```
+   git clone https://github.com/mananvc/ff-espn-cli.git
+   cd ff-espn-cli
+   ```
+3. Create your config file:
+   ```
+   cp .env.example .env
+   open -e .env
+   ```
+4. Fill in `.env`:
+   - `LEAGUE_ID`: the number after `leagueId=` in your league's ESPN URL
+   - `SEASON`: the season year, e.g. `2026`
+   - `ESPN_S2` and `SWID` (private leagues only): in Chrome on espn.com, open DevTools (Cmd+Option+I), go to **Application → Cookies → https://fantasy.espn.com**, and copy each value. Keep the curly braces on `SWID`.
 
-## Status
+   Never commit `.env`. The cookies give access to your ESPN account.
+5. Test the connection:
+   ```
+   ./ff check
+   ```
 
-In planning. The Eisenhower Matrix and System Diagram are complete; development follows the milestone plan below.
+If you see `ff: requires Bash 5`, your terminal is finding macOS's old Bash first. Run `brew install bash` and open a new terminal window.
 
-1. Set up repo and environment
-2. Load config and fetch league data
-3. Build ID lookup tables
-4. Add `ff roster`
-5. Add `ff week N`
-6. Add bench report
-7. Add waiver report
-8. Add CSV export and final cleanup
+## Usage
+
+```
+./ff check              # test your .env settings and ESPN connection
+./ff roster             # your players by lineup slot
+./ff week 11            # your week 11 matchup, player by player
+./ff bench              # points left on the bench each week
+./ff waivers            # free agents beating their projections
+./ff standings          # league standings
+./ff roster --csv       # any report: save to exports/ instead of printing
+./ff --help             # list all commands
+```
+
+### Example
+
+```
+$ ./ff check
+Connected to champe + nav: 14 teams, 2026 season
+
+$ ./ff roster
+Roster: august 22 2026
+Slot   Player            Pos   NFL  Status
+QB     Caleb Williams    QB    CHI  QUESTIONABLE
+RB     Kyren Williams    RB    LAR  ACTIVE
+RB     Emmett Johnson    RB    KC   ACTIVE
+WR     Ja'Marr Chase     WR    CIN  ACTIVE
+WR     Matthew Golden    WR    GB   ACTIVE
+TE     T.J. Hockenson    TE    MIN  ACTIVE
+FLEX   Chris Olave       WR    NO   ACTIVE
+D/ST   Jaguars D/ST      D/ST  JAX  ACTIVE
+K      Jason Sanders     K     NYJ  ACTIVE
+Bench  Jadarian Price    RB    SEA  ACTIVE
+Bench  Jalen Coker       WR    CAR  ACTIVE
+Bench  Deebo Samuel Sr.  WR    SF   ACTIVE
+Bench  David Montgomery  RB    HOU  ACTIVE
+Bench  Kaelon Black      RB    SF   ACTIVE
+Bench  Eli Raridon       TE    NE   ACTIVE
+Bench  Deshaun Watson    QB    CLE  ACTIVE
+IR     Josh Jacobs       RB    GB   OUT
+```
+
+`ff bench` compares the lineup you started each week to the best lineup you could have started from the same roster:
+
+```
+$ ./ff bench
+Points left on the bench
+Week   Scored   Best possible  Left on bench
+1      126.16   175.16         49.00
+2      117.02   117.02         0.00
+3      107.96   131.14         23.18
+4      129.16   158.82         29.66
+5      113.38   118.48         5.10
+6      94.20    99.10          4.90
+7      102.52   117.52         15.00
+8      153.48   158.88         5.40
+9      139.36   150.96         11.60
+10     120.38   149.68         29.30
+11     116.54   117.54         1.00
+Total  1320.16  1494.30        174.14
+
+```
+
+## Roadmap
+
+- [x] Set up repo, folder structure, and `ff --help`
+- [x] Load config from `.env` and connect to ESPN (`ff check`)
+- [x] Lookup tables for ESPN position, lineup slot, and NFL team IDs
+- [x] `ff roster`
+- [x] `ff week N`
+- [x] `ff bench` (points left on the bench)
+- [x] `ff waivers` (free agents beating projections)
+- [x] `--csv` export
+- [x] `ff standings` (built on a feature branch)
+- [ ] Response caching to cut down on repeated API calls
+- [ ] `ff trends`: ASCII charts of player points across the season
+- [ ] Custom scoring "what-if" rules (e.g. standings under PPR)
+- [ ] Automated tests with bats-core using the saved JSON fixtures
+
+## Demo
+
+[Video walkthrough](VIDEO_LINK_HERE)
