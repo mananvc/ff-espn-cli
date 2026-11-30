@@ -9,6 +9,15 @@ if (( BASH_VERSINFO[0] < 5 )); then
   exit 1
 fi
 
+# Check for every external tool up front, so a missing one gives a clear
+# install command instead of failing halfway through a report.
+for tool in curl jq; do
+  if ! command -v "$tool" >/dev/null 2>&1; then
+    echo "ff: '$tool' is not installed. Run: brew install $tool" >&2
+    exit 1
+  fi
+done
+
 # Resolve paths relative to this script so ff works from any directory.
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
