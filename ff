@@ -3,11 +3,17 @@
 # Requires Bash 5 for associative arrays (macOS ships Bash 3.2; install with brew).
 set -euo pipefail
 
+# Resolve paths relative to this script so ff works from any directory.
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# shellcheck source=lib/espn.sh
+source "$SCRIPT_DIR/lib/espn.sh"
+
 usage() {
   cat <<USAGE
 Usage: ff <command> [options]
 
 Commands:
+  check         Test your .env settings and connection to ESPN
   roster        Show your roster
   week N        Show your week N matchup
   bench         Points left on the bench each week
@@ -20,6 +26,16 @@ USAGE
 }
 
 case "${1:-}" in
-  -h|--help|"") usage ;;
-  *) echo "ff: unknown command '$1' (run 'ff --help')" >&2; exit 1 ;;
+  -h|--help|"")
+    usage
+    ;;
+  check)
+    load_config "$SCRIPT_DIR/.env"
+    league_json=$(espn_fetch mSettings mTeam)
+    jq -r '"Connected to \(.settings.name): \(.teams | length) teams, \(.seasonId) season"' <<<"$league_json"
+    ;;
+  *)
+    echo "ff: unknown command '$1' (run 'ff --help')" >&2
+    exit 1
+    ;;
 esac
