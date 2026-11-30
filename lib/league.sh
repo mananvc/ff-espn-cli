@@ -54,3 +54,11 @@ last_completed_week() {
 team_name_for() {
   report_jq --argjson id "$2" 'first(.teams[] | select(.id == $id)) | team_name' <<<"$1"
 }
+
+# Usage: matchup_json WEEK
+# Prints the box-score JSON for a week. Assumes one scoring period per matchup,
+# which holds for the regular season; two-week playoff matchups would need
+# scoringPeriodId and matchupPeriodId handled separately.
+matchup_json() {
+  espn_fetch "view=mMatchupScore&view=mBoxscore&view=mTeam&scoringPeriodId=$1"
+}
