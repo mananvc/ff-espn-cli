@@ -2,3 +2,4 @@
 exports/*
 !exports/.gitkeep
 .DS_Store
+.cache/

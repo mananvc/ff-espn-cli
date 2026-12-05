@@ -35,7 +35,7 @@ Each command lives in its own file in `lib/` as a function named `cmd_<name>`, s
 - **Language:** Bash 5 (macOS ships Bash 3.2, which lacks the associative arrays and namerefs used for the lookup tables)
 - **Commands and utilities:** `curl` (HTTP requests), `jq` (JSON parsing and report calculations), `awk` (totals and CSV quoting), `column` (table alignment), `tr` and `sed` (export file names)
 - **Development tools:** ShellCheck (configured in `.shellcheckrc`), Git and GitHub, Homebrew
-- **Data storage:** league ID, season, and cookies in a git-ignored `.env` file; reports exported as CSV to `exports/`; saved ESPN responses in `tests/fixtures/` for offline testing. No database: data is fetched fresh from ESPN on each run.
+- **Data storage:** league ID, season, and cookies in a git-ignored `.env` file; ESPN responses cached for 15 minutes in a git-ignored `.cache/` folder; reports exported as CSV to `exports/`; saved ESPN responses in `tests/fixtures/` for offline testing. No database.
 - **Data source:** ESPN Fantasy Football's undocumented read API (`lm-api-reads.fantasy.espn.com`), using `view` parameters such as `mRoster`, `mBoxscore`, and `kona_player_info`. Private leagues are authenticated with the `espn_s2` and `SWID` cookies from a logged-in browser session.
 
 ## Setup
@@ -79,6 +79,7 @@ If you see `ff: requires Bash 5`, your terminal is finding macOS's old Bash firs
 ./ff waivers            # free agents beating their projections
 ./ff standings          # league standings
 ./ff roster --csv       # any report: save to exports/ instead of printing
+./ff bench --fresh      # any report: ignore the 15-minute cache and refetch
 ./ff --help             # list all commands
 ```
 
@@ -142,7 +143,7 @@ Total  1320.16  1494.30        174.14
 - [x] `ff waivers` (free agents beating projections)
 - [x] `--csv` export
 - [x] `ff standings` (built on a feature branch)
-- [ ] Response caching to cut down on repeated API calls
+- [x] Response caching to cut down on repeated API calls (`--fresh` to bypass)
 - [ ] `ff trends`: ASCII charts of player points across the season
 - [ ] Custom scoring "what-if" rules (e.g. standings under PPR)
 - [ ] Automated tests with bats-core using the saved JSON fixtures
