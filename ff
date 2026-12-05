@@ -42,21 +42,23 @@ Commands:
 
 Options:
   --csv         Export results to exports/
+  --fresh       Ignore cached ESPN data and fetch everything again
   -h, --help    Show this help message
 USAGE
 }
 
-# Pull out --csv wherever it appears, so "ff roster --csv" and
+# Pull out the flags wherever they appear, so "ff roster --csv" and
 # "ff --csv roster" both work. getopts is not used because it only
 # understands single-letter flags like -c, not --csv.
 args=()
 for arg in "$@"; do
-  if [[ "$arg" == --csv ]]; then
-    # shellcheck disable=SC2034  # read by print_table in lib/output.sh
-    CSV_EXPORT=true
-  else
-    args+=("$arg")
-  fi
+  # CSV_EXPORT is read in lib/output.sh and USE_CACHE in lib/espn.sh.
+  # shellcheck disable=SC2034
+  case "$arg" in
+    --csv)   CSV_EXPORT=true ;;
+    --fresh) USE_CACHE=false ;;
+    *)       args+=("$arg") ;;
+  esac
 done
 set -- "${args[@]}"
 
