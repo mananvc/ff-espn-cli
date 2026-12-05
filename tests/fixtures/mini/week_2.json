@@ -1,0 +1,219 @@
+{
+ "seasonId": 2026,
+ "teams": [
+  {
+   "id": 1,
+   "name": "My Team",
+   "owners": [
+    "{A86EFE3E-5BBB-4BF5-B1DD-319FBE01A8A9}"
+   ],
+   "playoffSeed": 1,
+   "record": {
+    "overall": {
+     "wins": 2,
+     "losses": 0,
+     "ties": 0,
+     "pointsFor": 44.0,
+     "pointsAgainst": 40.0
+    }
+   }
+  },
+  {
+   "id": 2,
+   "name": "Rival",
+   "owners": [
+    "{OTHER}"
+   ],
+   "playoffSeed": 2,
+   "record": {
+    "overall": {
+     "wins": 0,
+     "losses": 2,
+     "ties": 0,
+     "pointsFor": 40.0,
+     "pointsAgainst": 44.0
+    }
+   }
+  }
+ ],
+ "schedule": [
+  {
+   "matchupPeriodId": 2,
+   "home": {
+    "teamId": 1,
+    "totalPoints": 19.0,
+    "rosterForCurrentScoringPeriod": {
+     "entries": [
+      {
+       "lineupSlotId": 2,
+       "playerPoolEntry": {
+        "id": 10,
+        "appliedStatTotal": 10.0,
+        "player": {
+         "fullName": "Flex Guy",
+         "defaultPositionId": 2,
+         "proTeamId": 1,
+         "eligibleSlots": [
+          2,
+          3,
+          4,
+          5,
+          23,
+          20,
+          21
+         ],
+         "stats": [
+          {
+           "seasonId": 2026,
+           "scoringPeriodId": 2,
+           "statSourceId": 0,
+           "statSplitTypeId": 1,
+           "appliedTotal": 10.0,
+           "stats": {
+            "53": 0
+           }
+          }
+         ]
+        }
+       }
+      },
+      {
+       "lineupSlotId": 20,
+       "playerPoolEntry": {
+        "id": 11,
+        "appliedStatTotal": 3.0,
+        "player": {
+         "fullName": "Run Back",
+         "defaultPositionId": 2,
+         "proTeamId": 1,
+         "eligibleSlots": [
+          2,
+          3,
+          23,
+          20,
+          21
+         ],
+         "stats": [
+          {
+           "seasonId": 2026,
+           "scoringPeriodId": 2,
+           "statSourceId": 0,
+           "statSplitTypeId": 1,
+           "appliedTotal": 3.0,
+           "stats": {
+            "53": 0
+           }
+          }
+         ]
+        }
+       }
+      },
+      {
+       "lineupSlotId": 4,
+       "playerPoolEntry": {
+        "id": 12,
+        "appliedStatTotal": 9.0,
+        "player": {
+         "fullName": "Wide Out",
+         "defaultPositionId": 3,
+         "proTeamId": 1,
+         "eligibleSlots": [
+          3,
+          4,
+          5,
+          23,
+          20,
+          21
+         ],
+         "stats": [
+          {
+           "seasonId": 2026,
+           "scoringPeriodId": 2,
+           "statSourceId": 0,
+           "statSplitTypeId": 1,
+           "appliedTotal": 9.0,
+           "stats": {
+            "53": 0
+           }
+          }
+         ]
+        }
+       }
+      }
+     ]
+    }
+   },
+   "away": {
+    "teamId": 2,
+    "totalPoints": 18.0,
+    "rosterForCurrentScoringPeriod": {
+     "entries": [
+      {
+       "lineupSlotId": 2,
+       "playerPoolEntry": {
+        "id": 20,
+        "appliedStatTotal": 8.0,
+        "player": {
+         "fullName": "Rival Back",
+         "defaultPositionId": 2,
+         "proTeamId": 1,
+         "eligibleSlots": [
+          2,
+          3,
+          23,
+          20,
+          21
+         ],
+         "stats": [
+          {
+           "seasonId": 2026,
+           "scoringPeriodId": 2,
+           "statSourceId": 0,
+           "statSplitTypeId": 1,
+           "appliedTotal": 8.0,
+           "stats": {
+            "53": 0
+           }
+          }
+         ]
+        }
+       }
+      },
+      {
+       "lineupSlotId": 4,
+       "playerPoolEntry": {
+        "id": 21,
+        "appliedStatTotal": 10.0,
+        "player": {
+         "fullName": "Rival Catcher",
+         "defaultPositionId": 3,
+         "proTeamId": 1,
+         "eligibleSlots": [
+          3,
+          4,
+          5,
+          23,
+          20,
+          21
+         ],
+         "stats": [
+          {
+           "seasonId": 2026,
+           "scoringPeriodId": 2,
+           "statSourceId": 0,
+           "statSplitTypeId": 1,
+           "appliedTotal": 10.0,
+           "stats": {
+            "53": 4
+           }
+          }
+         ]
+        }
+       }
+      }
+     ]
+    }
+   }
+  }
+ ]
+}

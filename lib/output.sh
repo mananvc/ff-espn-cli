@@ -5,6 +5,9 @@
 # Set to true by the --csv flag in ff.
 CSV_EXPORT=false
 
+# FF_EXPORT_DIR lets the tests write CSVs to a throwaway folder.
+EXPORT_DIR="${FF_EXPORT_DIR:-$SCRIPT_DIR/exports}"
+
 # Usage: rows | print_table "Title"
 # Prints an aligned table, or with --csv saves the rows to exports/ instead.
 print_table() {
@@ -17,13 +20,13 @@ print_table() {
   fi
 }
 
-# Saves tab-separated rows from stdin as exports/<title>.csv.
+# Saves tab-separated rows from stdin as <EXPORT_DIR>/<title>.csv.
 save_csv() {
   # Turn the title into a safe file name: "Week 11: Team" -> "week-11-team".
   local slug
   slug=$(tr '[:upper:]' '[:lower:]' <<<"$1" | tr -cs 'a-z0-9' '-' | sed 's/^-*//; s/-*$//')
-  local file="$SCRIPT_DIR/exports/$slug.csv"
-  mkdir -p "$SCRIPT_DIR/exports"
+  local file="$EXPORT_DIR/$slug.csv"
+  mkdir -p "$EXPORT_DIR"
 
   # Quote every field and double any quotes inside it, so names with commas
   # or quotes (e.g. D/ST team names) open correctly in Sheets and Excel.
@@ -34,5 +37,5 @@ save_csv() {
     }
     printf "\n"
   }' > "$file"
-  echo "Saved exports/$slug.csv"
+  echo "Saved ${file#"$SCRIPT_DIR"/}"
 }

@@ -26,7 +26,8 @@ cmd_whatif() {
   league_json=$(espn_fetch "view=mSettings&view=mTeam")
   team_id=$(my_team_id "$league_json")
   current_value=$(jq --argjson stat "$RECEPTIONS_STAT" \
-    'first(.settings.scoringSettings.scoringItems[]? | select(.statId == $stat) | .points) // 0' \
+    '(first(.settings.scoringSettings.scoringItems[]? | select(.statId == $stat) | .points) // 0)
+     + 0  # arithmetic normalizes "1.0" to "1" for display' \
     <<<"$league_json")
   if awk -v a="$current_value" -v b="$new_value" 'BEGIN { exit !(a == b) }'; then
     echo "Your league already gives $current_value points per reception."

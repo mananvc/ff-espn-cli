@@ -1,0 +1,54 @@
+{
+ "players": [
+  {
+   "id": 30,
+   "status": "FREEAGENT",
+   "player": {
+    "fullName": "Breakout WR",
+    "defaultPositionId": 3,
+    "proTeamId": 2,
+    "stats": [
+     {
+      "seasonId": 2026,
+      "scoringPeriodId": 2,
+      "statSourceId": 1,
+      "statSplitTypeId": 1,
+      "appliedTotal": 5.0
+     },
+     {
+      "seasonId": 2026,
+      "scoringPeriodId": 2,
+      "statSourceId": 0,
+      "statSplitTypeId": 1,
+      "appliedTotal": 12.0
+     }
+    ]
+   }
+  },
+  {
+   "id": 31,
+   "status": "WAIVERS",
+   "player": {
+    "fullName": "Bust RB",
+    "defaultPositionId": 2,
+    "proTeamId": 2,
+    "stats": [
+     {
+      "seasonId": 2026,
+      "scoringPeriodId": 2,
+      "statSourceId": 1,
+      "statSplitTypeId": 1,
+      "appliedTotal": 10.0
+     },
+     {
+      "seasonId": 2026,
+      "scoringPeriodId": 2,
+      "statSourceId": 0,
+      "statSplitTypeId": 1,
+      "appliedTotal": 2.0
+     }
+    ]
+   }
+  }
+ ]
+}

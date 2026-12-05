@@ -1,0 +1,27 @@
+#!/usr/bin/env bash
+# Stand-in for curl in the tests: serves saved ESPN responses from
+# tests/fixtures instead of calling ESPN, using the same output format as
+# "curl -w '\n%{http_code}'" (body, then the status on its own line).
+# FAKE_STATUS forces an error status; REQUEST_LOG records each URL so tests
+# can count requests.
+url="${*: -1}"
+query="${url#*\?}"
+[[ -n "${REQUEST_LOG:-}" ]] && echo "$url" >> "$REQUEST_LOG"
+
+week=$(grep -o 'scoringPeriodId=[0-9]*' <<<"$query" | cut -d= -f2)
+case "$query" in
+  *kona_player_info*) file="$FIXTURES/mini/fa_$week.json" ;;
+  *mBoxscore*)        file="$FIXTURES/mini/week_$week.json" ;;
+  *mRoster*)          file="$FIXTURES/roster.json" ;;
+  view=mStatus)       file="$FIXTURES/mini/status.json" ;;
+  *)                  file="$FIXTURES/mini/league.json" ;;
+esac
+
+if [[ -n "${FAKE_STATUS:-}" ]]; then
+  printf '{}\n%s' "$FAKE_STATUS"
+elif [[ -f "$file" ]]; then
+  cat "$file"
+  printf '\n200'
+else
+  printf '{}\n404'
+fi

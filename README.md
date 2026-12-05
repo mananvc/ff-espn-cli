@@ -34,7 +34,7 @@ Each command lives in its own file in `lib/` as a function named `cmd_<name>`, s
 
 - **Language:** Bash 5 (macOS ships Bash 3.2, which lacks the associative arrays and namerefs used for the lookup tables)
 - **Commands and utilities:** `curl` (HTTP requests), `jq` (JSON parsing and report calculations), `awk` (totals and CSV quoting), `column` (table alignment), `tr` and `sed` (export file names)
-- **Development tools:** ShellCheck (configured in `.shellcheckrc`), Git and GitHub, Homebrew
+- **Development tools:** bats-core (tests), ShellCheck (configured in `.shellcheckrc`), Git and GitHub, Homebrew
 - **Data storage:** league ID, season, and cookies in a git-ignored `.env` file; ESPN responses cached for 15 minutes in a git-ignored `.cache/` folder; reports exported as CSV to `exports/`; saved ESPN responses in `tests/fixtures/` for offline testing. No database.
 - **Data source:** ESPN Fantasy Football's undocumented read API (`lm-api-reads.fantasy.espn.com`), using `view` parameters such as `mRoster`, `mBoxscore`, and `kona_player_info`. Private leagues are authenticated with the `espn_s2` and `SWID` cookies from a logged-in browser session.
 
@@ -68,6 +68,17 @@ These steps are for macOS with [Homebrew](https://brew.sh) installed.
    ```
 
 If you see `ff: requires Bash 5`, your terminal is finding macOS's old Bash first. Run `brew install bash` and open a new terminal window.
+
+### Running the tests
+
+The tests use a fake `curl` and saved ESPN responses, so they need no `.env` and no internet connection:
+
+```
+brew install bats-core
+bats tests
+```
+
+`tests/fixtures/mini/` is a two-team, two-week league small enough to check every expected number by hand. Week 1 includes a player eligible at both RB and WR, which a greedy "best player into each slot" lineup gets wrong.
 
 ## Usage
 
@@ -149,7 +160,7 @@ Total  1320.16  1494.30        174.14
 - [x] Response caching to cut down on repeated API calls (`--fresh` to bypass)
 - [x] `ff trends`: ASCII charts of your weekly points, or one player's
 - [x] Scoring "what-if": replay the season under PPR, half-PPR, standard, or any points per reception
-- [ ] Automated tests with bats-core using the saved JSON fixtures
+- [x] Automated tests with bats-core that run offline against saved JSON fixtures (`bats tests`)
 
 ## Demo
 
