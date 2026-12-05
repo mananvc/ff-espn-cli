@@ -76,7 +76,8 @@ case "$command_name" in
       echo "ff: unknown command '$command_name' (run 'ff --help')" >&2
       exit 1
     fi
-    load_config "$SCRIPT_DIR/.env"
+    # FF_CONFIG lets the tests point at a throwaway config instead of .env.
+    load_config "${FF_CONFIG:-$SCRIPT_DIR/.env}"
     "cmd_$command_name" "$@"
     ;;
 esac
