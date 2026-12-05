@@ -28,7 +28,7 @@ Each command lives in its own file in `lib/` as a function named `cmd_<name>`, s
 | `lib/lookups.sh` | Tables translating ESPN's numeric IDs into names |
 | `lib/league.sh` | Shared helpers: finding your team, jq formatting functions |
 | `lib/output.sh` | Terminal table and CSV output |
-| `lib/check.sh`, `roster.sh`, `week.sh`, `bench.sh`, `waivers.sh`, `standings.sh` | One file per command |
+| `lib/check.sh`, `roster.sh`, `week.sh`, `bench.sh`, `waivers.sh`, `standings.sh`, `trends.sh` | One file per command |
 
 ## Tech Stack
 
@@ -78,6 +78,8 @@ If you see `ff: requires Bash 5`, your terminal is finding macOS's old Bash firs
 ./ff bench              # points left on the bench each week
 ./ff waivers            # free agents beating their projections
 ./ff standings          # league standings
+./ff trends             # chart your weekly score against the league average
+./ff trends chase       # chart one player's weekly points (any part of the name)
 ./ff roster --csv       # any report: save to exports/ instead of printing
 ./ff bench --fresh      # any report: ignore the 15-minute cache and refetch
 ./ff --help             # list all commands
@@ -144,7 +146,7 @@ Total  1320.16  1494.30        174.14
 - [x] `--csv` export
 - [x] `ff standings` (built on a feature branch)
 - [x] Response caching to cut down on repeated API calls (`--fresh` to bypass)
-- [ ] `ff trends`: ASCII charts of player points across the season
+- [x] `ff trends`: ASCII charts of your weekly points, or one player's
 - [ ] Custom scoring "what-if" rules (e.g. standings under PPR)
 - [ ] Automated tests with bats-core using the saved JSON fixtures
 

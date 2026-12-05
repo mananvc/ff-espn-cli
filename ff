@@ -39,6 +39,7 @@ Commands:
   bench         Points left on the bench each week
   waivers       Free agents scoring above projections
   standings     League standings with points for and against
+  trends [NAME] Chart your weekly points, or one player's
 
 Options:
   --csv         Export results to exports/
