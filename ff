@@ -40,6 +40,7 @@ Commands:
   waivers       Free agents scoring above projections
   standings     League standings with points for and against
   trends [NAME] Chart your weekly points, or one player's
+  whatif RULE   Replay the season under ppr, half, standard, or N points per catch
 
 Options:
   --csv         Export results to exports/
