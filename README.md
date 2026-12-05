@@ -12,9 +12,9 @@ ESPN Fantasy Football displays basic league stats but gives users no way to expo
 
 ![System Diagram](System_Diagram.png)
 
-1. `ff` reads the command and pulls out the `--csv` flag.
+1. `ff` checks that `curl` and `jq` are installed, reads the command, and pulls out the `--csv` and `--fresh` flags.
 2. It loads your league ID, season, and ESPN cookies from `.env`.
-3. The command's function (`cmd_roster`, `cmd_bench`, ...) requests the data it needs through `espn_fetch`, the only function that talks to ESPN. A 401 or 404 becomes a readable error message.
+3. The command's function (`cmd_roster`, `cmd_bench`, ...) requests the data it needs through `espn_fetch`, the only function that talks to ESPN. Responses are cached in `.cache/` for 15 minutes, so reports that fetch every week of the season (`bench`, `trends`, `whatif`) are instant on a second run. A 401 or 404 becomes a readable error message.
 4. Your team is found by matching your `SWID` cookie against each team's owners.
 5. jq extracts and calculates the report, translating ESPN's numeric position, lineup slot, and NFL team codes with the lookup tables in `lib/lookups.sh`.
 6. The rows are printed as an aligned table, or saved to `exports/` with `--csv`.
@@ -24,11 +24,12 @@ Each command lives in its own file in `lib/` as a function named `cmd_<name>`, s
 | File | Purpose |
 |---|---|
 | `ff` | Entry point: flag parsing, help text, and command dispatch |
-| `lib/espn.sh` | Loads `.env` and makes every request to ESPN |
+| `lib/espn.sh` | Loads `.env`, makes every request to ESPN, and caches the responses |
 | `lib/lookups.sh` | Tables translating ESPN's numeric IDs into names |
 | `lib/league.sh` | Shared helpers: finding your team, jq formatting functions |
 | `lib/output.sh` | Terminal table and CSV output |
 | `lib/check.sh`, `roster.sh`, `week.sh`, `bench.sh`, `waivers.sh`, `standings.sh`, `trends.sh`, `whatif.sh` | One file per command |
+| `tests/ff.bats` | Automated tests, using `tests/fake_bin/curl` and the saved responses in `tests/fixtures/` |
 
 ## Tech Stack
 
